@@ -155,7 +155,7 @@ test("CT-E05 analista recusa proposta acima do teto", async ({ page }) => {
   await expect(page.getByText("Proposta recusada: Valor acima do teto de custeio")).toBeVisible();
 });
 
-test("CT-E06 oferta pré-aprovada vai do cadastro direto para a liberação", async ({ page }) => {
+test("CT-E06 oferta pré-aprovada passa pelo analista antes da liberação", async ({ page }) => {
   await entrarComo(page, "Produtor");
   await page.getByRole("link", { name: "Simular esta oferta" }).first().click();
   await page.getByRole("button", { name: "Continuar para anexar documentação" }).click();
@@ -170,11 +170,22 @@ test("CT-E06 oferta pré-aprovada vai do cadastro direto para a liberação", as
 
   await entrarComo(page, "Cadastro");
   await page.goto(`/cadastro?id=${id}`);
-  await page.getByRole("button", { name: "Aprovar documentos e enviar para liberação" }).click();
+  await page.getByRole("button", { name: "Aprovar documentos e enviar para análise" }).click();
   await sair(page);
 
   await entrarComo(page, "Liberação");
   await page.goto(`/liberacao?id=${id}`);
-  await expect(page.getByText("Crédito pré-aprovado", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Agendar depósito" })).toHaveCount(0);
+  await sair(page);
+
+  await entrarComo(page, "Analista");
+  await page.goto(`/credito?id=${id}`);
+  await expect(page.getByText("Oferta pré-aprovada", { exact: true })).toBeVisible();
+  await expect(page.getByText("Recomenda aprovação", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Confirmar aprovação" }).click();
+  await sair(page);
+
+  await entrarComo(page, "Liberação");
+  await page.goto(`/liberacao?id=${id}`);
   await expect(page.getByRole("button", { name: "Agendar depósito" })).toBeVisible();
 });

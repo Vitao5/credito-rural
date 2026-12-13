@@ -208,7 +208,7 @@ export function criarSolicitacao(produtorId: number, finalidade: Finalidade, val
 export function transicionar(id: number, para: Status, por: { id: number | null; papel: Papel }, obs = "") {
   const s = solicitacao(id);
   if (!s) throw new Error("Solicitação não encontrada");
-  if (!podeTransicionar(s.status, para, por.papel, s.pre_aprovada === 1))
+  if (!podeTransicionar(s.status, para, por.papel))
     throw new Error(`Transição não permitida: ${s.status} -> ${para}`);
   emTransacao(() => {
     db.prepare("update solicitacoes set status = ? where id = ?").run(para, id);
@@ -223,8 +223,6 @@ export function anotar(id: number, usuarioId: number, obs: string) {
 }
 
 export function aprovarCadastro(id: number, cadastro: Usuario) {
-  if (solicitacao(id)?.pre_aprovada)
-    return transicionar(id, "AGENDANDO_DEPOSITO", cadastro, "Crédito pré-aprovado liberado");
   transicionar(id, "ANALISE_AUTOMATICA", cadastro);
   const analise = analisar(solicitacao(id)!, documentos(id).map((d) => d.tipo));
   db.prepare("update solicitacoes set analise = ? where id = ?").run(JSON.stringify(analise), id);

@@ -22,9 +22,9 @@ describe("CT-U01 a CT-U04: transições de estado", () => {
     expect(podeTransicionar("AGUARDANDO_CADASTRO", "AGENDANDO_DEPOSITO", "cadastro")).toBe(false);
   });
 
-  test("CT-U12 crédito pré-aprovado vai do cadastro direto para a liberação", () => {
-    expect(podeTransicionar("AGUARDANDO_CADASTRO", "AGENDANDO_DEPOSITO", "cadastro", true)).toBe(true);
-    expect(podeTransicionar("AGUARDANDO_CADASTRO", "AGENDANDO_DEPOSITO", "produtor", true)).toBe(false);
+  test("CT-U12 crédito pré-aprovado também passa pela análise, sem atalho para a liberação", () => {
+    expect(podeTransicionar("AGUARDANDO_CADASTRO", "AGENDANDO_DEPOSITO", "cadastro")).toBe(false);
+    expect(podeTransicionar("AGUARDANDO_CADASTRO", "ANALISE_AUTOMATICA", "cadastro")).toBe(true);
     expect(ehPreAprovada("custeio", 150_000, 12)).toBe(true);
     expect(ehPreAprovada("custeio", 150_001, 12)).toBe(false);
   });

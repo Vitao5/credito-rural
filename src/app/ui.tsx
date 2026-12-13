@@ -48,7 +48,7 @@ export function Resumo({ s }: { s: Solicitacao }) {
     ["Finalidade", FINALIDADES[s.finalidade].nome],
     ["Valor", moeda(s.valor)],
     ["Prazo", `${s.prazo} meses`],
-    ["Modalidade", s.pre_aprovada ? "Crédito pré-aprovado" : "Análise de crédito"],
+    ["Modalidade", s.pre_aprovada ? "Oferta pré-aprovada" : "Simulação personalizada"],
     ["CPF", formatarCpf(s.cpf) || "-"],
     ["Banco", s.banco || "-"],
     ["Agência / Conta", s.agencia ? `${s.agencia} / ${s.conta}` : "-"],

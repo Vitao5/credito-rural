@@ -90,13 +90,21 @@ describe("Fluxo TO-BE no banco", () => {
     expect(() => db.confirmarDeposito(id, liberacao)).toThrow("Agende o depósito");
   });
 
-  test("CT-I07 oferta pré-aprovada pula análise e vai para a liberação", () => {
+  test("CT-I07 oferta pré-aprovada segue o fluxo completo e passa pelo analista", () => {
     const id = prepararEnvio(db.criarSolicitacao(produtor.id, "custeio", 150_000, 12));
     expect(db.solicitacao(id)!.pre_aprovada).toBe(1);
     db.aprovarCadastro(id, cadastro);
-    expect(db.solicitacao(id)!.status).toBe("AGENDANDO_DEPOSITO");
-    expect(db.solicitacao(id)!.analise).toBeNull();
-    expect(db.historico(id).map((h) => h.para)).not.toContain("AGUARDANDO_ANALISTA");
+    expect(db.solicitacao(id)!.status).toBe("AGUARDANDO_ANALISTA");
+    expect(db.analiseDe(db.solicitacao(id)!)!.pontos).toBe(100);
+    expect(() => db.transicionar(id, "AGENDANDO_DEPOSITO", cadastro)).toThrow("Transição não permitida");
+    db.transicionar(id, "AGENDANDO_DEPOSITO", analista);
+    expect(db.historico(id).map((h) => h.para)).toEqual([
+      "SIMULANDO",
+      "AGUARDANDO_CADASTRO",
+      "ANALISE_AUTOMATICA",
+      "AGUARDANDO_ANALISTA",
+      "AGENDANDO_DEPOSITO",
+    ]);
   });
 
   test("CT-I06 senha é armazenada com hash", () => {

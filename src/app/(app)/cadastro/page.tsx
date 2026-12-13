@@ -31,11 +31,7 @@ export default async function FilaCadastro({ searchParams }: PageProps<"/cadastr
               <form action={decidirCadastro}>
                 <input type="hidden" name="id" value={aberta.id} />
                 <input type="hidden" name="decisao" value="aprovar" />
-                <button className="btn">
-                  {aberta.pre_aprovada
-                    ? "Aprovar documentos e enviar para liberação"
-                    : "Aprovar documentos e enviar para análise"}
-                </button>
+                <button className="btn">Aprovar documentos e enviar para análise</button>
               </form>
               <form action={decidirCadastro} className="space-y-2 border-t border-gray-200 pt-4">
                 <input type="hidden" name="id" value={aberta.id} />

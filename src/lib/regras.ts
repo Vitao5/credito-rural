@@ -32,8 +32,7 @@ const TRANSICOES: Record<Status, Partial<Record<Status, Papel>>> = {
   RECUSADA: {},
 };
 
-export function podeTransicionar(de: Status, para: Status, papel: Papel, preAprovada = false) {
-  if (de === "AGUARDANDO_CADASTRO" && para === "AGENDANDO_DEPOSITO") return papel === "cadastro" && preAprovada;
+export function podeTransicionar(de: Status, para: Status, papel: Papel) {
   return TRANSICOES[de][para] === papel;
 }
 
